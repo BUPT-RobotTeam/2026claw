@@ -45,13 +45,9 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-uint8_t ID_decimal = 0x02;                //使用的舵机ID
-int Current_limit_decimal = 1193;         //在后续程序中可设置电流大小参数的上限
-int Goal_current_decimal = 0;          //设置为负时夹爪张开，设置为正时夹爪合拢
-uint8_t LED_status;
 
-uint8_t open_time,fold_time,stop_time;
 extern  uint8_t servo_status;
+uint8_t claw_status = fold;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -99,26 +95,17 @@ int main(void)
   MX_TIM3_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  //XM430_Init_Current(Servo_ID);
   motion_init(Init_def_PWM,Servo_ID);
-  //XM430_Init_PWM(Servo_ID);
-  motion_PWM_FOLD_time(5);
-  // motion_PWM_OPEN_time(5);
+  motion_PWM_OPEN_time(5);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    //motion_set_time(6,6,4);
-    //motion_Current_stop();
-    // motion_Current_control();
-
-    //motion_PWM_stop();
-    motion_PWM_control(500);
-
-    // XM430_SetLED_on(Servo_ID);
-    //XM430_SetLED_off(Servo_ID);
+    motion_PWM_control(200);
+    // motion_PWM_OPEN_time(3);
+    // motion_PWM_FOLD_time(3);
 
     /* USER CODE END WHILE */
 

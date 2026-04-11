@@ -42,15 +42,15 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
-uint8_t timer2 = 0;
+
 uint16_t timer3 = 0;
 uint8_t count = 0;
 extern uint8_t servo_status;
 extern uint16_t motion_time;
-extern uint8_t open_time;
-extern uint8_t fold_time;
-extern uint8_t stop_time;
+extern uint8_t claw_status;
 uint16_t counter3;
+
+uint8_t motion_mode = Idle;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -220,33 +220,7 @@ void TIM2_IRQHandler(void)
   /* USER CODE END TIM2_IRQn 0 */
   HAL_TIM_IRQHandler(&htim2);
   /* USER CODE BEGIN TIM2_IRQn 1 */
-  timer2 ++;
-  if (timer2 == 10){
-    timer2 = 0;
-    if (count < open_time)
-    {
-      servo_status = open;
-    }
-    else if (count >= open_time & count < (open_time + stop_time))
-    {
-      servo_status = stop;
-    }
-    else if (count >= (open_time + stop_time) & count < (open_time + stop_time + fold_time))
-    {
-      servo_status = fold;
-    }
-    else
-    {
-      servo_status = stop;
-    }
 
-    if (count == open_time + 2*stop_time + fold_time - 1){
-      count = 0;
-    }
-    else{
-      count ++;
-    }
-  }
   /* USER CODE END TIM2_IRQn 1 */
 }
 
@@ -261,14 +235,20 @@ void TIM3_IRQHandler(void)
   HAL_TIM_IRQHandler(&htim3);
   /* USER CODE BEGIN TIM3_IRQn 1 */
   timer3 ++;
+  motion_mode = Busy;
   if (timer3 == 10)
   {
     timer3 = 0;
     counter3 ++;
     if (counter3 == motion_time)
     {
-      servo_status = stop;
+      motion_mode = Idle;
       counter3 = 0;
+      if (servo_status == open)
+        claw_status = open;
+      else if (servo_status == fold)
+        claw_status = fold;
+      servo_status = stop;
       HAL_TIM_Base_Stop_IT(&htim3);
     }
   }
